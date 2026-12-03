@@ -21,6 +21,7 @@ Uso:
   python3 tools/migrar.py --destino ~/chyrp-datos/copia.sqlite
 """
 import argparse
+import hashlib
 import json
 import re
 import sqlite3
@@ -59,7 +60,15 @@ def etiquetas_json(nombres):
     """
     if not nombres:
         return "[]"
-    asociacion = {nombre: slugify(nombre) for nombre in nombres}
+    asociacion = {}
+    for nombre in nombres:
+        clave = str(nombre)
+        if re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", clave):
+            clave = "\ufe0e" + clave
+        slug = slugify(clave)
+        if not re.search(r"[^\-0-9]", slug):
+            slug = hashlib.md5(clave.encode("utf-8")).hexdigest()
+        asociacion[clave] = slug
     # PHP escribe "/" como "\/" y Python no: igualamos los bytes.
     return json.dumps(asociacion, separators=(",", ":")).replace("/", "\\/")
 
