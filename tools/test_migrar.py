@@ -68,6 +68,15 @@ class TestTransformar(unittest.TestCase):
         self.assertEqual(self.fila, transformar(ENTRADA, 1, "2026-11-16 12:00:00"))
         self.assertEqual(ENTRADA["tags"], ["hugo", "Árbol B"])
 
+    def test_autor_del_front_matter(self):
+        fila = transformar({**ENTRADA, "autor": "editor"}, 1, "ahora",
+                           autores={"admin": 1, "editor": 2})
+        self.assertEqual(fila["post"]["user_id"], 2)
+
+    def test_autor_sin_coincidencia_usa_por_defecto(self):
+        fila = transformar({**ENTRADA, "autor": "desconocido"}, 1, "ahora",
+                           autores={"admin": 1})
+        self.assertEqual(fila["post"]["user_id"], 1)
 
 if __name__ == "__main__":
     unittest.main()

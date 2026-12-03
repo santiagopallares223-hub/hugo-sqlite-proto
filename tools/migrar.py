@@ -79,9 +79,11 @@ def leer_entrada(path):
     }
 
 
-def transformar(entrada, user_id, ahora):
+def transformar(entrada, user_id, ahora, autores=None):
     """Entrada del prototipo → filas para Chyrp Lite. Sin disco ni SQL."""
     slug = slugify(entrada["slug"])
+    autor_fm = entrada.get("autor")
+    uid = (autores or {}).get(autor_fm, user_id)
     return {
         "post": {
             "feather": "text",
@@ -89,7 +91,7 @@ def transformar(entrada, user_id, ahora):
             "url": slug,
             "pinned": 0,
             "status": "draft" if entrada["draft"] else "public",
-            "user_id": user_id,
+            "user_id": uid,
             "created_at": fecha_chyrp(entrada["fecha"], ahora),
             "updated_at": SQL_DATETIME_ZERO,
         },
@@ -175,6 +177,7 @@ def main():
 
     con = sqlite3.connect(args.destino)
     user_id = buscar_autor(con, args.autor)
+    autores = dict(con.execute("SELECT login, id FROM users"))
     con.close()
 
     filas = [transformar(e, user_id, ahora) for e in entradas]
