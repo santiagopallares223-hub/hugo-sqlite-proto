@@ -2,6 +2,13 @@
 .DEFAULT_GOAL := help
 .PHONY: index build serve check clean check-invites test migrar help
 
+maria:   ## SQLite de Chyrp Lite → SQL para MariaDB: make maria ORIGEN=/ruta/blog.sqlite (escribe build/chyrp.sql)
+	@test -n "$(ORIGEN)" || { echo "Uso: make maria ORIGEN=/ruta/blog.sqlite"; exit 1; }
+	@mkdir -p build
+	python3 tools/sqlite2maria.py --origen "$(ORIGEN)" > build/chyrp.sql
+	@echo "build/chyrp.sql listo. Cárgalo con: mariadb -u chyrp -p chyrp < build/chyrp.sql"
+
+
 test:   ## Prueba las funciones puras de tools/migrar.py
 	python3 -m unittest discover -s tools -v
 
